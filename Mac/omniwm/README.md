@@ -7,6 +7,7 @@
 ## Files
 
 - `.config/omniwm/settings.luau` - Main configuration file for OmniWM (Luau, replaced `settings.toml`; see "Luau settings" below)
+- `.config/omniwm/shell/shell.luau` - Personal OmniShell overrides. While the workspace bar is enabled, shell bar settings win over `workspaceBar` in `settings.luau`; the default shell's `overlappingMenuBar` + `fullWidth` also auto-hides the macOS menu bar, so `position` is overridden here
 - `.config/omniwm/sidecar-workspace-fixup.sh` - Nudges workspaces onto the right monitor when the Sidecar iPad connects (see "Sidecar workspace fixup" below)
 - `launchagent/com.mysettings.omniwm-sidecar-watch.plist` - Keeps the above script running on every display change. Deployed by copying, not stowing (see "Sidecar workspace fixup" below) - launchd's login-time scan of `~/Library/LaunchAgents` silently skips symlinked plists, so a stowed one never reloads after a restart
 - `bin/omniwm-display-info` - Prints each active display's UUID and points resolution, for adding new `[[monitorDwindleOverrides]]` entries (see "Adding a monitor override" below)
