@@ -6,7 +6,7 @@
 
 ## Files
 
-- `.config/omniwm/settings.toml` - Main configuration file for OmniWM
+- `.config/omniwm/settings.luau` - Main configuration file for OmniWM (Luau, replaced `settings.toml`; see "Luau settings" below)
 - `.config/omniwm/sidecar-workspace-fixup.sh` - Nudges workspaces onto the right monitor when the Sidecar iPad connects (see "Sidecar workspace fixup" below)
 - `launchagent/com.mysettings.omniwm-sidecar-watch.plist` - Keeps the above script running on every display change. Deployed by copying, not stowing (see "Sidecar workspace fixup" below) - launchd's login-time scan of `~/Library/LaunchAgents` silently skips symlinked plists, so a stowed one never reloads after a restart
 - `bin/omniwm-display-info` - Prints each active display's UUID and points resolution, for adding new `[[monitorDwindleOverrides]]` entries (see "Adding a monitor override" below)
@@ -16,7 +16,7 @@
 - Tiling window management for macOS, switchable per-workspace between two layout engines:
   - **niri** - scrollable columns on an infinite horizontal strip
   - **dwindle** - Hyprland-style BSP (binary space partitioning), current default
-- 9 workspaces, 7 on the main display and 2 (workspaces 6 and 7) on the secondary display
+- 9 workspaces, 1-5 on the main display and 6-9 on the secondary display
 - Per-app minimum window size rules for commonly used apps
 - Quake-style drop-down terminal with blur and transparency
 - Per-display workspace bar that overlaps the menu bar and splits around the notch
@@ -43,16 +43,27 @@
 
 3. **Enable separate Spaces per display:** in System Settings -> Desktop & Dock, turn on **"Displays have separate Spaces"**, then log out and back in. This is required before OmniWM's first launch.
 
-4. **Launch `OmniWM.app` once.** Grant **Accessibility** and **Input Monitoring** permissions when prompted (Screen Recording is optional, only needed for the Overview thumbnails feature). This generates a default config at `~/.config/omniwm/settings.toml`.
+4. **Launch `OmniWM.app` once.** Grant **Accessibility** and **Input Monitoring** permissions when prompted (Screen Recording is optional, only needed for the Overview thumbnails feature). This generates a default config at `~/.config/omniwm/settings.luau`.
 
 5. **Deploy this repo's configuration over the default one:**
    ```bash
    cd ~/Documents/Projects/kkbae/mySettings/Mac
-   rm ~/.config/omniwm/settings.toml   # avoids a stow "existing target" conflict
+   rm ~/.config/omniwm/settings.luau   # avoids a stow "existing target" conflict
    stow --no-folding -t ~ omniwm
    ```
 
 6. **Reload OmniWM** (quit and relaunch, or via `omniwmctl` - check `omniwmctl --help` for a reload subcommand) so it picks up the stowed config.
+
+## Luau settings
+
+OmniWM converted `settings.toml` to `settings.luau` on 2026-12-12 (seen on 0.9.0). The TOML file is no longer read. These settings were not carried into the new file:
+
+- `appearance.mode`
+- `gestures.mouseMoveModifierKey`, `gestures.mouseResizeModifierKey`
+- `gestures.resizePreviewStyle`
+- `gestures.adoptNativeMoveAcrossDisplays`, `gestures.adoptNativeResize`
+
+The last TOML version is in git history.
 
 ## Switching back to AeroSpace
 
@@ -68,17 +79,17 @@ Set `start-at-login = true` back in the aerospace config once you're back on it 
 
 ## Sidecar workspace fixup
 
-`settings.toml` assigns workspaces 1-5 to `main` and 6-9 to `secondary` — the correct split for the HP Z27 setup. OmniWM's static config can't express "secondary, unless the secondary is the Sidecar, in which case main" (only `main`, `secondary`, or a pin to one specific display), so when the Sidecar iPad is connected instead, that same config would put 6-9 on it too instead of the built-in display.
+`settings.luau` assigns workspaces 1-5 to `main` and 6-9 to `secondary` — the correct split for the HP Z27 setup. OmniWM's static config can't express "secondary, unless the secondary is the Sidecar, in which case main" (only `main`, `secondary`, or a pin to one specific display), so when the Sidecar iPad is connected instead, that same config would put 6-9 on it too instead of the built-in display.
 
 `sidecar-workspace-fixup.sh` works around this: whenever OmniWM fires a `display-changed` IPC event, it checks (`omniwmctl query displays`) whether a Sidecar display is present, and if so nudges workspaces 1-5 onto it and 6-9 back onto the built-in display, using the same temporary runtime override as the in-app "Move Workspace to Monitor" action. It only acts when Sidecar connects or disconnects (last state is kept in `~/.cache/omniwm-sidecar-state`); every other display event (wake, monitor sleep, resolution change) is a no-op so tiles aren't shuffled. The `left`/`right` directions it uses assume the Sidecar sits physically left of the built-in display in the current routing arrangement - re-check with `omniwmctl query displays --format json` (`frame.x`) if that ever changes.
 
-This requires `ipcEnabled = true` in `settings.toml` (already set) so `omniwmctl` can talk to the running app, and the LaunchAgent to keep a `omniwmctl watch display-changed --reconnect --exec ...` process alive across logins.
+This requires `ipcEnabled = true` in `settings.luau` (already set) so `omniwmctl` can talk to the running app, and the LaunchAgent to keep a `omniwmctl watch display-changed --reconnect --exec ...` process alive across logins.
 
 **The plist is copied, not stowed.** launchd's automatic login-time scan of `~/Library/LaunchAgents` silently skips symlinked plists (manually running `launchctl bootstrap` on a symlink still works, which is what made this easy to miss) - so a stowed/symlinked copy would need re-bootstrapping by hand after every restart. Deploy it as a real file instead:
 
 ```bash
 cd ~/Documents/Projects/kkbae/mySettings/Mac
-stow -R -t ~ omniwm   # symlinks the script and settings.toml into place
+stow -R -t ~ omniwm   # symlinks the script and settings.luau into place
 cp omniwm/launchagent/com.mysettings.omniwm-sidecar-watch.plist ~/Library/LaunchAgents/
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.mysettings.omniwm-sidecar-watch.plist
 ```
@@ -89,7 +100,7 @@ To stop it: `launchctl bootout gui/$(id -u)/com.mysettings.omniwm-sidecar-watch`
 
 ## Adding a monitor override
 
-Each `[[monitorDwindleOverrides]]` entry in `settings.toml` pins a `singleWindowFit` size to a specific display via `monitorDisplayUUID`. To add one for a new display:
+Each `monitorDwindleOverrides` entry in `settings.luau` pins a `singleWindowFit` size to a specific display via `monitorDisplayUUID`. To add one for a new display:
 
 ```bash
 Mac/omniwm/bin/omniwm-display-info          # all active displays, text output

@@ -363,7 +363,7 @@ there lands in your working tree:
 
 | Without `--no-folding` | Consequence |
 | --- | --- |
-| `~/.config/omniwm` -> repo | OmniWM regenerates `settings.toml` **into the repo** |
+| `~/.config/omniwm` -> repo | OmniWM regenerates its settings file **into the repo** |
 | `~/.config/zellij` -> repo | Zellij writes layouts/themes into the repo |
 | `~/Library/LaunchAgents` -> repo | *Any* app installing a login item writes into the repo |
 

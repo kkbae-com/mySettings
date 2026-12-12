@@ -3,7 +3,7 @@
 # Library/LaunchAgents/). OmniWM's static config can only say a workspace's
 # home is "main", "secondary" (whichever external is connected), or one
 # specific physical display - it can't say "secondary, unless that's the
-# Sidecar, in which case main". settings.toml keeps the HP Z27-correct
+# Sidecar, in which case main". settings.luau keeps the HP Z27-correct
 # layout (1-5 main / 6-9 secondary) as the durable config; this script
 # explicitly pushes workspaces 1-5 onto the Sidecar and 6-9 onto the
 # built-in display while the Sidecar is connected, and explicitly pushes
